@@ -21,7 +21,7 @@ router.get('/food-items', async (req, res) => {
     const items = await FoodItem.find().sort({ price: -1 }); // you can sort by rating if added
     res.json(items);
   } catch (err) {
-    res.status(500).json({ error: '❌ Failed to fetch food items' });
+    res.status(500).json({ error: 'Failed to fetch food items' });
   }
 });
 

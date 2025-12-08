@@ -12,7 +12,11 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 8000;
 const DB_URL =process.env.MONGO_URI;
-app.use(cors());
+// app.use(cors());
+app.use(cors({
+    origin: "https://nutrigo-eight.vercel.app/"
+}));
+
 app.use(express.json());
 mongoose.connect(DB_URL);
 mongoose.connect(DB_URL, {
