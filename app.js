@@ -14,7 +14,7 @@ const PORT = process.env.PORT || 8000;
 const DB_URL =process.env.MONGO_URI;
 // app.use(cors());
 app.use(cors({
-    origin: "https://nutrigo-eight.vercel.app"
+    origin: "https://app-nutrigo.vercel.app"
 }));
 
 app.use(express.json());
