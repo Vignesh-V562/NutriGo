@@ -60,7 +60,7 @@ A robust full-stack MERN (MongoDB, Express.js, React, Node.js) application that 
 - **Build Tool**: Vite
 - **API Testing**: Postman
 
-## 📦 Project Structure
+##  Project Structure
 
 ```
 project/

@@ -1,101 +1,97 @@
+import React from 'react';
 
-
-export const highlightMatch = (text, query) => {
-  const q = query.trim().toLowerCase();
-  if (!q) return text;
-
-  const regex = new RegExp(`(${escapeRegExp(q)})`, 'gi');
-  return text.replace(regex, '<mark>$1</mark>');
-};
-
-
+/**
+ * Escapes regex special characters.
+ */
 function escapeRegExp(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/**
+ * Highlights search matches cleanly in text.
+ * Returns an array of strings and React <mark> elements.
+ */
+export const highlightMatch = (text, query) => {
+  if (!query || typeof text !== 'string') return text;
+  const q = query.trim().toLowerCase();
+  if (!q) return text;
 
-export const performSearch = (query, popularItems, restaurants) => {
+  const regex = new RegExp(`(${escapeRegExp(q)})`, 'gi');
+  return text.split(regex).map((part, i) =>
+    part.toLowerCase() === q ? React.createElement('mark', { key: i }, part) : part
+  );
+};
+
+/**
+ * Helper: checks if a restaurant is vegetarian based on its cuisine array.
+ * Since Restaurant model has no `isVegetarian` field, we derive it from cuisines.
+ */
+const isRestaurantVeg = (restaurant) => {
+  const cuisines = Array.isArray(restaurant.cuisine)
+    ? restaurant.cuisine.map(c => String(c).toLowerCase())
+    : [String(restaurant.cuisine || '').toLowerCase()];
+
+  const vegKeywords = ['veg', 'vegetarian', 'pure veg', 'south indian', 'jain'];
+  return cuisines.some(c => vegKeywords.some(kw => c.includes(kw)));
+};
+
+/**
+ * Professional, reusable search engine for Food Items & Restaurants.
+ * Works with actual DB schema (FoodItem has isVegetarian, Restaurant does NOT).
+ */
+export const performSearch = (query, popularItems = [], restaurants = []) => {
   const q = query.trim().toLowerCase();
   if (!q) return { items: [], restaurants: [] };
 
+  // --- Smart Query Intent Detection ---
+  const isVegQuery = /\b(veg|vegetarian|pure veg)\b/.test(q) && !/\b(non[\s-]?veg)\b/.test(q);
+  const isNonVegQuery = /\b(non[\s-]?veg|chicken|mutton|fish|meat|egg|prawns|crab)\b/.test(q);
 
-  const isVegOnly = q.includes('veg only') || q.includes('vegetarian');
-  const isNonVeg = q.includes('non veg') || q.includes('non-veg');
-  const ratingMatch = q.match(/(\d+) star/);
-  const minRating = ratingMatch ? parseFloat(ratingMatch[1]) : null;
-  const cuisineMatch = q.match(/(indian|italian|american|chinese|mexican)/);
-  const cuisineType = cuisineMatch ? cuisineMatch[1] : null;
-  const areaMatch = q.match(/(anna nagar|t nagar|velachery|adyar|omr)/);
-  const area = areaMatch ? areaMatch[1] : null;
+  // Strip the filter keywords from the query to get the actual search text
+  let searchText = q
+    .replace(/\b(veg|vegetarian|pure veg|non[\s-]?veg)\b/g, '')
+    .trim();
 
-
-  let isUnderPrice = null;
-  let isAbovePrice = null;
-  let priceRange = null;
-
-  if (/under\s+(\d+)|less than\s+(\d+)|below\s+(\d+)/.test(q)) {
-    const match = q.match(/(?:under|less than|below)\s+(\d+)/);
-    isUnderPrice = parseInt(match[1]);
-  } else if (/above\s+(\d+)|greater than\s+(\d+)|more than\s+(\d+)/.test(q)) {
-    const match = q.match(/(?:above|greater than|more than)\s+(\d+)/);
-    isAbovePrice = parseInt(match[1]);
-  } else if (/between\s+(\d+)\s+(?:and|to)\s+(\d+)/.test(q)) {
-    const match = q.match(/between\s+(\d+)\s+(?:and|to)\s+(\d+)/);
-    priceRange = [parseInt(match[1]), parseInt(match[2])];
-  }
-
-
+  // --- Filter Food Items ---
   const matchedItems = popularItems.filter(item => {
     const name = item.name?.toLowerCase() || '';
     const category = item.category?.toLowerCase() || '';
     const description = item.description?.toLowerCase() || '';
-    const itemArea = item.area?.toLowerCase() || '';
 
+    // Diet filter (FoodItem HAS isVegetarian field)
+    if (isVegQuery && !item.isVegetarian) return false;
+    if (isNonVegQuery && item.isVegetarian) return false;
 
-    const vegFilter = isVegOnly ? item.isVegetarian : true;
-    const nonVegFilter = isNonVeg ? !item.isVegetarian : true;
-    const priceFilter =
-      (isUnderPrice !== null ? item.price <= isUnderPrice : true) &&
-      (isAbovePrice !== null ? item.price >= isAbovePrice : true) &&
-      (priceRange ? item.price >= priceRange[0] && item.price <= priceRange[1] : true);
-    const ratingFilter = minRating ? item.rating >= minRating : true;
-    const cuisineFilter = cuisineType ? category.includes(cuisineType) : true;
-    const areaFilter = area ? itemArea.includes(area) : true;
+    // If only a diet keyword was typed (no extra text), return all matching diet items
+    if (!searchText) return true;
 
-    const basicMatch = name.includes(q) || category.includes(q) || description.includes(q) || itemArea.includes(q);
-
-
-    const hasAnyFilter = isVegOnly || isNonVeg || isUnderPrice !== null || isAbovePrice !== null || priceRange || minRating || cuisineType || area;
-
-    return hasAnyFilter
-      ? vegFilter && nonVegFilter && priceFilter && ratingFilter && cuisineFilter && areaFilter
-      : basicMatch;
+    // Text match on remaining search text
+    return name.includes(searchText) || category.includes(searchText) || description.includes(searchText);
   });
 
-
+  // --- Filter Restaurants ---
   const matchedRestaurants = restaurants.filter(restaurant => {
     const name = restaurant.name?.toLowerCase() || '';
     const address = restaurant.address?.toLowerCase() || '';
-    const cuisine = Array.isArray(restaurant.cuisine) ? restaurant.cuisine : [restaurant.cuisine];
-    const rating = restaurant.rating || 0;
-    const restaurantArea = restaurant.area?.toLowerCase() || '';
+    const description = restaurant.description?.toLowerCase() || '';
+    const cuisines = Array.isArray(restaurant.cuisine)
+      ? restaurant.cuisine.map(c => String(c).toLowerCase())
+      : [String(restaurant.cuisine || '').toLowerCase()];
 
-    const vegFilter = isVegOnly ? restaurant.vegOptions : true;
-    const priceFilter =
-      (isUnderPrice !== null ? restaurant.avgPrice <= isUnderPrice : true) &&
-      (isAbovePrice !== null ? restaurant.avgPrice >= isAbovePrice : true) &&
-      (priceRange ? restaurant.avgPrice >= priceRange[0] && restaurant.avgPrice <= priceRange[1] : true);
-    const ratingFilter = minRating ? rating >= minRating : true;
-    const cuisineFilter = cuisineType ? cuisine.some(c => c?.toLowerCase().includes(cuisineType)) : true;
-    const areaFilter = area ? restaurantArea.includes(area) : true;
+    // Diet filter (Restaurant does NOT have isVegetarian — derive from cuisine array)
+    if (isVegQuery && !isRestaurantVeg(restaurant)) return false;
+    if (isNonVegQuery && isRestaurantVeg(restaurant)) return false;
 
-    const basicMatch = name.includes(q) || address.includes(q) || cuisine.some(c => c?.toLowerCase().includes(q)) || restaurantArea.includes(q);
+    // If only a diet keyword was typed, return all matching diet restaurants
+    if (!searchText) return true;
 
-    const hasAnyFilter = isVegOnly || isNonVeg || isUnderPrice !== null || isAbovePrice !== null || priceRange || minRating || cuisineType || area;
+    // Text match on remaining search text
+    const nameMatch = name.includes(searchText);
+    const addressMatch = address.includes(searchText);
+    const descMatch = description.includes(searchText);
+    const cuisineMatch = cuisines.some(c => c.includes(searchText));
 
-    return hasAnyFilter
-      ? vegFilter && priceFilter && ratingFilter && cuisineFilter && areaFilter
-      : basicMatch;
+    return nameMatch || addressMatch || descMatch || cuisineMatch;
   });
 
   return {
@@ -104,31 +100,36 @@ export const performSearch = (query, popularItems, restaurants) => {
   };
 };
 
-
-export const getSuggestions = (query, items, restaurants) => {
+/**
+ * Generates search suggestions for search inputs.
+ */
+export const getSuggestions = (query, items = [], restaurants = []) => {
   const q = query.trim().toLowerCase();
   if (!q) return [];
 
   const commonTags = [
-    'veg only', 'non veg', 'under 200', 'under 300', 'under 500',
-    'above 300', 'between 100 and 300', 'less than 400',
-    '4 star', '5 star', 'italian', 'indian', 'american', 'chinese',
-    'anna nagar', 't nagar', 'velachery', 'adyar', 'omr',
-    'cheap', 'best rated'
+    'veg', 'vegetarian', 'non-veg', 'south indian', 'north indian',
+    'chinese', 'biryani', 'desserts', 'pizza', 'burger'
   ];
 
-  const itemNames = items.filter(i => i.name?.toLowerCase().includes(q)).map(i => i.name);
-  const itemCategories = [...new Set(items.filter(i => i.category?.toLowerCase().includes(q)).map(i => i.category))];
-  const restaurantNames = restaurants.filter(r => r.name?.toLowerCase().includes(q)).map(r => r.name);
-  const restaurantAreas = [...new Set(restaurants.filter(r => r.area?.toLowerCase().includes(q)).map(r => r.area))];
+  const itemNames = items
+    .filter(i => i.name?.toLowerCase().includes(q))
+    .map(i => i.name);
+  const itemCategories = [
+    ...new Set(
+      items.filter(i => i.category?.toLowerCase().includes(q)).map(i => i.category)
+    )
+  ];
+  const restaurantNames = restaurants
+    .filter(r => r.name?.toLowerCase().includes(q))
+    .map(r => r.name);
   const matchedTags = commonTags.filter(tag => tag.includes(q));
 
   const allSuggestions = [
     ...matchedTags,
     ...itemNames,
     ...itemCategories,
-    ...restaurantNames,
-    ...restaurantAreas
+    ...restaurantNames
   ];
 
   return [...new Set(allSuggestions)].slice(0, 8);

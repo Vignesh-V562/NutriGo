@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import './ReviewPage.css';
-import { API_ENDPOINTS} from '../config/api.config';
+import { API_ENDPOINTS } from '../config/api.config';
 
 const ReviewPage = () => {
   const { orderId } = useParams();
@@ -147,7 +147,7 @@ const ReviewPage = () => {
         <div className="review-card">
           {orderDetails && (
             <div className="order-summary">
-              <h3><span className="icon">📦</span> Your Order Summary</h3>
+              <h3><span className="icon"></span> Your Order Summary</h3>
               <div className="order-details">
                 <div className="detail-row">
                   <span className="detail-label">Order #:</span>

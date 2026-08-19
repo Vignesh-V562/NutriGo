@@ -25,6 +25,8 @@ import AllRestaurants from './Home_page/ViewAllRestaurants';
 import AboutContactPage from './Res-About-ContactPage/AboutContactPage';
 import AuthPage from './Login/auth/AuthPage';
 import Profile from './Profile.jsx';
+import TrackOrder from './Orders/TrackOrder';
+import Footer from './Footer';
 
 
 import AdminDashboard from './ADMIN/AdminDashboard';
@@ -41,7 +43,6 @@ function AppContent() {
 
   const [favorites, setFavorites] = useState(() => JSON.parse(localStorage.getItem('favorites')) || []);
   const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem('cart')) || {});
-  const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('orders')) || []);
   const [popularItems, setPopularItems] = useState([]);
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -74,7 +75,6 @@ function AppContent() {
 
   useEffect(() => localStorage.setItem('favorites', JSON.stringify(favorites)), [favorites]);
   useEffect(() => localStorage.setItem('cart', JSON.stringify(cart)), [cart]);
-  useEffect(() => localStorage.setItem('orders', JSON.stringify(orders)), [orders]);
 
 
   useEffect(() => {
@@ -116,14 +116,26 @@ function AppContent() {
     }
   };
 
+  const isAdminPage = 
+    location.pathname.startsWith('/admin') ||
+    location.pathname.startsWith('/restaurant-admin') ||
+    location.pathname.startsWith('/add-restaurant') ||
+    location.pathname.startsWith('/view-restaurants') ||
+    location.pathname.startsWith('/add-users') ||
+    location.pathname.startsWith('/view-users') ||
+    location.pathname.startsWith('/add-food-item') ||
+    location.pathname.startsWith('/food-items');
+
   return (
     <>
       <ScrollToTop />
-      <Navbar
-        cartCount={Object.values(cart).reduce((sum, c) => sum + c, 0)}
-        favCount={favorites.length}
-        userType={userType} userName={userName}
-      />
+      {!isAdminPage && (
+        <Navbar
+          cartCount={Object.values(cart).reduce((sum, c) => sum + c, 0)}
+          favCount={favorites.length}
+          userType={userType} userName={userName}
+        />
+      )}
 
       <Routes>
         <Route
@@ -150,7 +162,6 @@ function AppContent() {
               cart={cart}
               setCart={setCart}
               popularItems={popularItems}
-              setOrders={setOrders}
             />
 
           }
@@ -172,7 +183,11 @@ function AppContent() {
         />
         <Route
           path="/orders"
-          element={<OrdersPage orders={orders} />}
+          element={<OrdersPage />}
+        />
+        <Route
+          path="/track-order/:id"
+          element={<TrackOrder />}
         />
         <Route path="/review/:orderId" element={<ReviewPage />} />
 
@@ -184,11 +199,13 @@ function AppContent() {
               setCart={setCart}
               handleIncrement={handleIncrement}
               handleDecrement={handleDecrement}
+              favorites={favorites}
+              toggleFavorite={toggleFavorite}
             />
           }
         />
         <Route
-          path="/all-restaurants"
+          path="/restaurants"
           element={
             <AllRestaurants
               restaurants={restaurants}
@@ -197,6 +214,7 @@ function AppContent() {
             />
           }
         />
+        <Route path="/all-restaurants" element={<Navigate to="/restaurants" replace />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
@@ -225,20 +243,19 @@ function AppContent() {
 
 
         <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/add-restaurant" element={<AddRestaurant />} />
-        <Route path="/view-restaurants" element={<ViewAllRestaurant />} />
-        <Route path="/add-users" element={<AddUser />} />
-        <Route path="/view-users" element={<ViewUsers />} />
+        <Route path="/add-restaurant" element={<Navigate to="/admin" replace />} />
+        <Route path="/view-restaurants" element={<Navigate to="/admin" replace />} />
+        <Route path="/add-users" element={<Navigate to="/admin" replace />} />
+        <Route path="/view-users" element={<Navigate to="/admin" replace />} />
 
         <Route path="/restaurant-admin" element={<RestaurantAdminDashboard />} />
-        <Route path="/add-food-item" element={<AddFoodItem />} />
-        <Route path="/food-items" element={<ViewAllFoodItems />} />
+        <Route path="/add-food-item" element={<Navigate to="/restaurant-admin" replace />} />
+        <Route path="/food-items" element={<Navigate to="/restaurant-admin" replace />} />
 
 
 
       </Routes>
-
-
+      {!isAdminPage && <Footer />}
     </>
   );
 }

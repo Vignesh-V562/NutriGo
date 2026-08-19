@@ -1,77 +1,156 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FaFileContract, FaArrowLeft, FaUserShield, FaCreditCard, FaUndo, FaExclamationTriangle, FaHandshake, FaEnvelope } from 'react-icons/fa';
 import '../assets/style/legalPages.css';
 
 const TermsOfService = () => {
+  const [activeAnchor, setActiveAnchor] = useState('#eligibility');
+
+  useEffect(() => {
+    document.title = "Terms of Service | NutriGo";
+  }, []);
+
   return (
     <div className="legal-page">
       <div className="legal-container">
-        <h1>Terms of Service</h1>
-        <p className="last-updated">Effective Date: {new Date().toLocaleDateString()}</p>
-        <p className="legal-intro">
-          By using NutriGo, you agree to the following terms. Please read them carefully to ensure a safe and respectful experience for everyone.
-        </p>
-        <blockquote className="legal-quote">
-          <em><b>Clear Terms = Fair Use = Safer NutriGo for Everyone.</b></em>
-        </blockquote>
+        <div className="legal-header">
+          <div className="legal-header-top-row">
+            <Link to="/" className="back-link">
+              <FaArrowLeft /> Back to Home
+            </Link>
+            <span className="last-updated">Effective Date: {new Date().toLocaleDateString()}</span>
+          </div>
 
-        <section>
-          <h2>1. Account Eligibility & Security</h2>
-          <ul>
-            <li>Users must be at least 18 years old to create an account.</li>
-            <li>All registration information must be accurate and up-to-date.</li>
-            <li>You are responsible for maintaining the confidentiality of your login credentials.</li>
-            <li>Sharing or misusing accounts may result in suspension or termination.</li>
-          </ul>
-        </section>
+          <div className="legal-title-row">
+            <FaFileContract className="legal-header-icon" />
+            <h1>Terms of Service</h1>
+          </div>
 
-        <section>
-          <h2>2. Orders & Payments</h2>
-          <ul>
-            <li>All prices are listed in INR and are inclusive of applicable taxes.</li>
-            <li>We accept UPI, major debit/credit cards, and digital wallets.</li>
-            <li>Orders are fulfilled subject to restaurant availability.</li>
-            <li>Estimated delivery times are not guaranteed and may vary.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>3. Cancellations & Refunds</h2>
-          <ul>
-            <li>You may cancel an order within 5 minutes for a full refund.</li>
-            <li>Orders that are already being prepared cannot be cancelled.</li>
-            <li>Refunds will be processed within 5–7 business days to the original payment method.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>4. Limitation of Liability</h2>
-          <ul>
-            <li>NutriGo is not liable for food quality issues caused by restaurant partners.</li>
-            <li>We are not responsible for delays due to weather, traffic, or unforeseen events.</li>
-            <li>Users with food allergies must contact restaurants directly for ingredient clarification.</li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>5. User Conduct</h2>
-          <ul>
-            <li>Any misuse of the app (e.g., false orders, offensive content) may result in account suspension.</li>
-            <li>Respect restaurant staff and delivery personnel at all times.</li>
-            <li>Use NutriGo responsibly and in accordance with local laws.</li>
-          </ul>
-        </section>
-
-        <section className="legal-contact">
-          <h2>Need Help?</h2>
-          <p>
-            For questions or concerns regarding these Terms of Service, please contact us at: <br />
-            <a href="mailto:legal@nutrigo.com">legal@nutrigo.com</a>
+          <p className="legal-intro">
+            Welcome to NutriGo. By utilizing our mobile application, web dashboard, or API systems, you signify your compliance with these terms.
           </p>
-        </section>
+        </div>
 
-        <div className="back-home">
-          <Link to="/" className="back-link">← Back to Home</Link>
+        <div className="legal-layout">
+          {/* Sticky Sidebar Navigation */}
+          <aside className="legal-sidebar">
+            <div className="sidebar-title">Table of Contents</div>
+            <a 
+              href="#eligibility" 
+              className={`sidebar-link ${activeAnchor === '#eligibility' ? 'active' : ''}`}
+              onClick={() => setActiveAnchor('#eligibility')}
+            >
+              1. Eligibility
+            </a>
+            <a 
+              href="#payments" 
+              className={`sidebar-link ${activeAnchor === '#payments' ? 'active' : ''}`}
+              onClick={() => setActiveAnchor('#payments')}
+            >
+              2. Payments
+            </a>
+            <a 
+              href="#refunds" 
+              className={`sidebar-link ${activeAnchor === '#refunds' ? 'active' : ''}`}
+              onClick={() => setActiveAnchor('#refunds')}
+            >
+              3. Refunds
+            </a>
+            <a 
+              href="#liability" 
+              className={`sidebar-link ${activeAnchor === '#liability' ? 'active' : ''}`}
+              onClick={() => setActiveAnchor('#liability')}
+            >
+              4. Liability
+            </a>
+            <a 
+              href="#conduct" 
+              className={`sidebar-link ${activeAnchor === '#conduct' ? 'active' : ''}`}
+              onClick={() => setActiveAnchor('#conduct')}
+            >
+              5. Conduct
+            </a>
+          </aside>
+
+          {/* Main Legal Content Flow */}
+          <main className="legal-content-flow">
+            <blockquote className="legal-quote">
+              Transparency builds trust. Our Terms of Service are designed to ensure a secure, fair, and reliable dining experience for all NutriGo users, merchants, and delivery partners.
+            </blockquote>
+
+            <div id="eligibility" className="legal-section-card">
+              <div className="legal-section-header">
+                <div className="legal-section-num-icon"><FaUserShield /></div>
+                <h2>1. Account Eligibility & Security</h2>
+              </div>
+              <ul>
+                <li>Users must be at least 18 years old to create a registered account.</li>
+                <li>All personal details uploaded during checkout must be accurate and up-to-date.</li>
+                <li>You are fully responsible for maintaining secure access credentials for your account.</li>
+                <li>Sharing credentials or misrepresenting identity will lead to immediate service suspension.</li>
+              </ul>
+            </div>
+
+            <div id="payments" className="legal-section-card">
+              <div className="legal-section-header">
+                <div className="legal-section-num-icon"><FaCreditCard /></div>
+                <h2>2. Orders, Cuisines & Payment Processing</h2>
+              </div>
+              <ul>
+                <li>All product prices displayed in the application are listed in Indian Rupees (INR).</li>
+                <li>We accept secure payments via major debit/credit cards, UPI networks, and digital wallets.</li>
+                <li>Order fulfillment is subject to active restaurant partners' operating schedules.</li>
+                <li>Estimated delivery times are predictions and are not strict guarantees.</li>
+              </ul>
+            </div>
+
+            <div id="refunds" className="legal-section-card">
+              <div className="legal-section-header">
+                <div className="legal-section-num-icon"><FaUndo /></div>
+                <h2>3. Cancellation & Refunds Policy</h2>
+              </div>
+              <ul>
+                <li>Orders can be canceled within a strict grace period of 5 minutes from checkout.</li>
+                <li>Cancellations are disabled once the restaurant partner updates status to "Preparing".</li>
+                <li>Successful refunds take 5 to 7 business days to reach your original banking source.</li>
+              </ul>
+            </div>
+
+            <div id="liability" className="legal-section-card">
+              <div className="legal-section-header">
+                <div className="legal-section-num-icon"><FaExclamationTriangle /></div>
+                <h2>4. Limitation of Liability</h2>
+              </div>
+              <ul>
+                <li>NutriGo acts as a connector and is not liable for food quality or allergies caused by food outlets.</li>
+                <li>We are not responsible for delays caused by severe weather, local traffic accidents, or state blockades.</li>
+                <li>Users with dietary issues or allergies must contact the respective kitchen before ordering.</li>
+              </ul>
+            </div>
+
+            <div id="conduct" className="legal-section-card">
+              <div className="legal-section-header">
+                <div className="legal-section-num-icon"><FaHandshake /></div>
+                <h2>5. Responsible Code of Conduct</h2>
+              </div>
+              <ul>
+                <li>Abuse, prank ordering, spam reviews, or fraudulent activity is prohibited.</li>
+                <li>Please treat delivery partners, drivers, and restaurant staff with utmost respect.</li>
+                <li>Use NutriGo systems strictly in accordance with local regulations and digital commerce laws.</li>
+              </ul>
+            </div>
+
+            <div className="legal-contact">
+              <h3>Questions & Support</h3>
+              <p>
+                For any queries or formal compliance notices, reach our legal officer at:{' '}
+                <a href="mailto:legal@nutrigo.com">
+                  <FaEnvelope />
+                  legal@nutrigo.com
+                </a>
+              </p>
+            </div>
+          </main>
         </div>
       </div>
     </div>

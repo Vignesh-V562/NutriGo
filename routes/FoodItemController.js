@@ -1,13 +1,19 @@
 const express = require('express');
 const router = express.Router();
 const FoodItem = require('../models/FoodItem');
+const { protect, restrictTo } = require('../middleware/authMiddleware');
+const cache = require('../utils/cache');
 
-
-router.post('/add-food-item', async (req, res) => {
+router.post('/add-food-item', protect, restrictTo('admin', 'restaurantOwner'), async (req, res) => {
   try {
-    
     const foodItem = new FoodItem(req.body);
     await foodItem.save();
+
+    // Invalidate restaurant menu cache
+    if (req.body.restaurantId) {
+      await cache.del(`fooditems:restaurant:${req.body.restaurantId}`);
+    }
+
     res.status(201).json({ message: 'Food item saved!', foodItem });
   } catch (err) {
     console.error(err);
@@ -29,8 +35,15 @@ router.get('/food-items-by-restaurant', async (req, res) => {
   const { restaurantId } = req.query;
   if (!restaurantId) return res.status(400).json({ error: 'Missing restaurantId' });
 
+  const cacheKey = `fooditems:restaurant:${restaurantId}`;
+  const cachedData = await cache.get(cacheKey);
+  if (cachedData) {
+    return res.json(cachedData);
+  }
+
   try {
     const items = await FoodItem.find({ restaurantId });
+    await cache.set(cacheKey, items, 3600);
     res.json(items);
   } catch (err) {
     console.error(err);

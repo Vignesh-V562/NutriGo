@@ -22,6 +22,7 @@ const FoodItemSchema = new mongoose.Schema({
   imageUrl: { type: String, required: true },
   isAvailable: { type: Boolean, default: true },
   isVegetarian: { type: Boolean, default: false },
+  stock: { type: Number, default: 99, min: 0 },
   customizations: [CustomizationSchema],
   createdAt: { type: Date, default: Date.now }
 });

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CSVLink } from 'react-csv';
 import './ViewAllFoodItems.css';
-import { API_ENDPOINTS} from '../config/api.config';
+import { API_ENDPOINTS } from '../config/api.config';
 function ViewAllFoodItems() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -192,9 +192,9 @@ function ViewAllFoodItems() {
                   </td>
                   <td className="vfi-type">
                     {item.isVegetarian ? (
-                      <span className="vfi-veg-indicator">🥦 Veg</span>
+                      <span className="vfi-veg-indicator">Veg</span>
                     ) : (
-                      <span className="vfi-non-veg-indicator">🍗 Non-Veg</span>
+                      <span className="vfi-non-veg-indicator"> Non-Veg</span>
                     )}
                   </td>
                   <td className="vfi-customizations">

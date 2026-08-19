@@ -1,16 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { FaHeart, FaRegHeart, FaStar, FaClock, FaUtensils, FaLeaf, FaFire } from 'react-icons/fa';
+import { FaHeart, FaRegHeart, FaStar, FaClock, FaUtensils, FaLeaf, FaArrowLeft } from 'react-icons/fa';
 import { IoLocationSharp } from 'react-icons/io5';
 import '../assets/style/Homepage.css';
 import './ViewRestaurantDetails.css';
 import { API_ENDPOINTS } from '../config/api.config';
+import FoodCard from '../Home_page/FoodCard';
+import ItemDetailsModal from '../Home_page/ItemDetailsModal';
 
 function ViewRestaurantDetails({
   cart,
   setCart,
   handleIncrement,
-  handleDecrement
+  handleDecrement,
+  favorites = [],
+  toggleFavorite
 }) {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -18,12 +22,21 @@ function ViewRestaurantDetails({
   const [foodItems, setFoodItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [expandedItem, setExpandedItem] = useState(null);
-
-
-  const [favorites, setFavorites] = useState([]);
+  
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [showModal, setShowModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [customizations, setCustomizations] = useState({});
+  
+  const [localFavorites, setLocalFavorites] = useState([]);
+  
+  const activeFavorites = toggleFavorite ? favorites : localFavorites;
+  const activeToggleFavorite = toggleFavorite || ((itemId) => {
+    setLocalFavorites(prev =>
+      prev.includes(itemId)
+        ? prev.filter(fid => fid !== itemId)
+        : [...prev, itemId]
+    );
+  });
 
   useEffect(() => {
     async function fetchData() {
@@ -32,7 +45,6 @@ function ViewRestaurantDetails({
           fetch(`${API_ENDPOINTS.RESTAURANTS}/${id}`),
           fetch(`${API_ENDPOINTS.FOOD_ITEMS}-by-restaurant?restaurantId=${id}`)
         ]);
-        
 
         if (!resRes.ok) throw new Error('Failed to fetch restaurant');
         if (!foodRes.ok) throw new Error('Failed to fetch menu items');
@@ -53,42 +65,6 @@ function ViewRestaurantDetails({
     fetchData();
   }, [id]);
 
-  // const handleIncrement = (itemId) => {
-  //   setCart(prev => ({ ...prev, [itemId]: (prev[itemId] || 0) + 1 }));
-  // };
-
-  // const handleDecrement = (itemId) => {
-  //   if (cart[itemId] > 1) {
-  //     setCart(prev => ({ ...prev, [itemId]: prev[itemId] - 1 }));
-  //   } else {
-  //     const updated = { ...cart };
-  //     delete updated[itemId];
-  //     setCart(updated);
-  //   }
-  // };
-
-  const toggleFavorite = (itemId) => {
-    setFavorites(prev =>
-      prev.includes(itemId)
-        ? prev.filter(id => id !== itemId)
-        : [...prev, itemId]
-    );
-  };
-
-  const handleCustomizationChange = (itemId, customizationName, option) => {
-    setCustomizations(prev => ({
-      ...prev,
-      [itemId]: {
-        ...prev[itemId],
-        [customizationName]: option
-      }
-    }));
-  };
-
-  const toggleItemExpand = (itemId) => {
-    setExpandedItem(expandedItem === itemId ? null : itemId);
-  };
-
   const categories = ['All', ...new Set(foodItems.map(item => item.category))];
   const filteredItems = selectedCategory === 'All'
     ? foodItems
@@ -101,7 +77,7 @@ function ViewRestaurantDetails({
   if (loading) return (
     <div className="loading-container">
       <div className="loading-spinner"></div>
-      <p>Loading restaurant details...</p>
+      <p>Loading menu & restaurant details...</p>
     </div>
   );
 
@@ -123,21 +99,22 @@ function ViewRestaurantDetails({
     <div className="restaurant-detail-container">
       {/* Restaurant Header Section */}
       <div className="restaurant-header">
+        {/* Back Button float directly on top-left of the banner */}
+        <button className="back-button" onClick={() => navigate(-1)}>
+          <FaArrowLeft /> Back
+        </button>
+
         {restaurant.images?.[0] && (
           <div className="restaurant-banner" style={{ backgroundImage: `url(${restaurant.images[0]})` }} />
         )}
 
         <div className="restaurant-info-overlay">
-          <button className="back-button" onClick={() => navigate(-1)}>
-            &larr; Back
-          </button>
-
           <div className="restaurant-meta">
             <h1 className="restaurant-name">{restaurant.name}</h1>
 
             <div className="restaurant-tags">
               <span className="rating-tag">
-                <FaStar className="icon" /> {restaurant.rating}
+                <FaStar className="icon" style={{ color: '#000000' }} /> {restaurant.rating}
               </span>
               {restaurant.cuisine?.map((cuisine, index) => (
                 <span key={index} className="cuisine-tag">{cuisine}</span>
@@ -149,31 +126,40 @@ function ViewRestaurantDetails({
               )}
             </div>
 
-            <div className="restaurant-details">
-              <p className="detail-item">
-                <IoLocationSharp className="icon" />
-                {restaurant.address}
-              </p>
-              <p className="detail-item">
-                <FaClock className="icon" />
-                {restaurant.openHours}
-              </p>
-            </div>
             <button
               className="about-button"
               onClick={() => navigate(`/about-restaurant`)}
             >
               Learn More About Us
             </button>
-
           </div>
         </div>
       </div>
 
-      {/* Restaurant Description */}
-      <div className="restaurant-description">
-        <h2>About {restaurant.name}</h2>
-        <p>{restaurant.description}</p>
+      {/* Restaurant Overview Grid Section (About & Address details) */}
+      <div className="restaurant-overview-section">
+        <div className="overview-about-card">
+          <h2>About {restaurant.name}</h2>
+          <p className="about-text">{restaurant.description}</p>
+        </div>
+
+        <div className="overview-info-card">
+          <h2>Contact & Timings</h2>
+          <div className="info-row">
+            <IoLocationSharp className="info-icon" />
+            <div className="info-details">
+              <h4>Address</h4>
+              <p>{restaurant.address}</p>
+            </div>
+          </div>
+          <div className="info-row">
+            <FaClock className="info-icon" />
+            <div className="info-details">
+              <h4>Opening Hours</h4>
+              <p>{restaurant.openHours}</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Menu Section */}
@@ -200,93 +186,36 @@ function ViewRestaurantDetails({
         ) : (
           <div className="food-items-grid">
             {filteredItems.map(item => (
-              <div key={item._id} className={`food-item-card ${!item.isAvailable ? 'unavailable' : ''}`}>
-                {!item.isAvailable && (
-                  <div className="unavailable-badge">Sold Out</div>
-                )}
-
-                <button
-                  className={`favorite-button ${favorites.includes(item._id) ? 'active' : ''}`}
-                  onClick={() => toggleFavorite(item._id)}
-                >
-                  {favorites.includes(item._id) ? <FaHeart /> : <FaRegHeart />}
-                </button>
-
-                <div
-                  className="food-item-image"
-                  style={{ backgroundImage: `url(${item.imageUrl})` }}
-                  onClick={() => toggleItemExpand(item._id)}
-                />
-
-                <div className="food-item-info">
-                  <div className="food-item-header">
-                    <h3 onClick={() => toggleItemExpand(item._id)}>{item.name}</h3>
-                    <div className="food-item-price">₹{item.price.toFixed(2)}</div>
-                  </div>
-
-                  <div className="food-item-meta">
-                    {item.isVegetarian && (
-                      <span className="veg-indicator">
-                        <FaLeaf /> Vegetarian
-                      </span>
-                    )}
-                    <span className="food-category">
-                      <FaUtensils /> {item.category}
-                    </span>
-                  </div>
-
-                  {expandedItem === item._id && (
-                    <div className="food-item-details">
-                      <p className="food-description">{item.description}</p>
-
-                      {item.customizations?.length > 0 && (
-                        <div className="customization-options">
-                          <h4>Customizations:</h4>
-                          {item.customizations.map((customization, idx) => (
-                            <div key={idx} className="customization-group">
-                              <label>{customization.name}:</label>
-                              <div className="customization-buttons">
-                                {customization.options.map(option => (
-                                  <button
-                                    key={option}
-                                    className={`customization-option ${customizations[item._id]?.[customization.name] === option ? 'selected' : ''
-                                      }`}
-                                    onClick={() => handleCustomizationChange(item._id, customization.name, option)}
-                                  >
-                                    {option}
-                                  </button>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="food-item-actions">
-                    {cart[item._id] ? (
-                      <div className="quantity-controls">
-                        <button onClick={() => handleDecrement(item._id)}>-</button>
-                        <span>{cart[item._id]}</span>
-                        <button onClick={() => handleIncrement(item._id)}>+</button>
-                      </div>
-                    ) : (
-                      <button
-                        className="add-to-cart-button"
-                        onClick={() => handleIncrement(item._id)}
-                        disabled={!item.isAvailable}
-                      >
-                        Add to Cart
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <FoodCard
+                key={item._id}
+                item={item}
+                isFavorite={activeFavorites.includes(item._id)}
+                toggleFavorite={activeToggleFavorite}
+                cartQuantity={cart[item._id] || 0}
+                handleIncrement={handleIncrement}
+                handleDecrement={handleDecrement}
+                viewItemDetails={(clickedItem) => {
+                  setSelectedItem(clickedItem);
+                  setShowModal(true);
+                }}
+              />
             ))}
           </div>
         )}
       </div>
+
+      {/* Item Details Modal */}
+      {showModal && selectedItem && (
+        <ItemDetailsModal
+          item={selectedItem}
+          favorites={activeFavorites}
+          toggleFavorite={activeToggleFavorite}
+          cart={cart}
+          handleIncrement={handleIncrement}
+          handleDecrement={handleDecrement}
+          onClose={() => setShowModal(false)}
+        />
+      )}
 
       {/* Floating Cart Button */}
       {Object.keys(cart).length > 0 && (

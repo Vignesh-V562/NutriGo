@@ -1,46 +1,36 @@
 .formContainer {
-  --primary: #6C3483;
-  --primary-light: #9B59B6;
-  --secondary: #2C3E50;
-  --accent: #D4AF37;
+  --primary: #2A3F5F;
+  --primary-light: #27ae60;
+  --secondary: #1F2D44;
+  --accent: #27ae60;
   --light: #F8F9FA;
   --dark: #212529;
   --gray: #6C757D;
   --light-gray: #DEE2E6;
   --lighter-gray: #F1F3F5;
-  --success: #28A745;
+  --success: #27ae60;
   --danger: #E63946;
   --text-dark: #333333;
   --text-light: #FFFFFF;
-  --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
   --transition: all 0.3s ease;
-
 }
 
 .formContainer-wrapper {
-  padding-top: 80px;
+  padding-top: 0;
 }
 
 .formContainer {
-  background: linear-gradient(135deg, #ede9f7, #e3dad1) !important;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: var(--text-dark);
-
-}
-
-.formContainer {
-  max-width: 850px;
-  margin: 2rem auto;
-  padding: 2rem;
-  background: white;
-  border-radius: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2.5rem;
+  background: #ffffff !important;
+  border-radius: 16px;
   box-shadow: var(--shadow);
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  border: none;
   transition: var(--transition);
-}
-
-.formContainer:hover {
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+  font-family: inherit;
+  color: var(--text-dark);
 }
 
 /* Title */

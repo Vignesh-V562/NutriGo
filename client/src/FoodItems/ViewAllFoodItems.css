@@ -1,20 +1,20 @@
 .vfi-container {
-  --primary: #6C3483;
-  --secondary: #2C3E50;
-  --accent: #D4AF37;
+  --primary: #2A3F5F;
+  --secondary: #1F2D44;
+  --accent: #27ae60;
   --light: #F8F9FA;
   --dark: #212529;
   --gray: #6C757D;
   --light-gray: #DEE2E6;
-  --success: #28A745;
+  --success: #27ae60;
   --danger: #E63946;
   --veg: #4CAF50;
   --non-veg: #F44336;
   --text-dark: #333333;
   --text-light: #FFFFFF;
 
-  padding: 2rem;
-  max-width: 1400px;
+  padding: 1rem 0;
+  max-width: 100%;
   margin: 0 auto;
 }
 

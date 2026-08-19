@@ -8,7 +8,7 @@
 - [4. `orders`](#4-orders)
 - [5. `payments`](#5-payments)
 - [6. `reviews`](#6-reviews)
-- [📦 Sample Flow](#sample-flow)
+- [ Sample Flow](#sample-flow)
 
 ### 1. `users`
 

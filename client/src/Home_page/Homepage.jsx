@@ -2,11 +2,14 @@ import React, { useState, useEffect } from 'react';
 import '../assets/style/Homepage.css';
 import { Link, useNavigate } from 'react-router-dom';
 import RestaurantCard from './RestaurantCard';
+import FoodCard from './FoodCard';
 import ItemDetailsModal from './ItemDetailsModal';
-import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin } from 'react-icons/fa';
+import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin, FaHeart, FaRegHeart, FaPhone, FaEnvelope, FaBuilding, FaSearch, FaTimes, FaLeaf, FaStar, FaUtensils, FaFire, FaPizzaSlice, FaIceCream } from 'react-icons/fa';
 import { performSearch, getSuggestions } from '../utils/searchHelper';
 import { useLocation } from 'react-router-dom';
 import { useRef } from 'react';
+import api from '../utils/api';
+import { useAuth } from '../Login/auth/AuthProvider';
 
 const Homepage = ({
   favorites,
@@ -22,6 +25,8 @@ const Homepage = ({
   handleDecrement
 }) => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
+  const [recommendations, setRecommendations] = useState([]);
   const [activeCategory, setActiveCategory] = useState('All');
   const [isHoveringCategories, setIsHoveringCategories] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
@@ -187,50 +192,117 @@ const Homepage = ({
     return () => clearInterval(interval);
   }, [isHoveringCategories, categories]);
 
+  useEffect(() => {
+    const fetchRecommendations = async () => {
+      if (!currentUser) return;
+      try {
+        const res = await api.get('/restaurants/recommendations');
+        if (res.data.success) {
+          setRecommendations(res.data.recommendations);
+        }
+      } catch (err) {
+        console.error('Failed to load recommendations:', err);
+      }
+    };
+    fetchRecommendations();
+  }, [currentUser]);
+
   const filteredItems = activeCategory === 'All'
     ? popularItems
     : popularItems.filter(item => item.category === activeCategory);
 
+  if (loading) {
+    return (
+      <div className="loading-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '80vh', paddingTop: '100px' }}>
+        <div className="loading-spinner" style={{ width: '50px', height: '50px', border: '5px solid #f3f3f3', borderTop: '5px solid #ff4757', borderRadius: '50%', animation: 'spin 1s linear infinite' }}></div>
+        <p style={{ fontWeight: '700', color: '#475569', marginTop: '1rem' }}>Loading NutriGo...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="error-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '80vh', paddingTop: '100px', padding: '20px' }}>
+        <div style={{ background: '#fee2e2', border: '2px solid #ef4444', padding: '2.5rem', borderRadius: '20px', maxWidth: '500px', textAlign: 'center', boxShadow: '0 15px 35px rgba(239, 68, 68, 0.15)' }}>
+          <span style={{ fontSize: '3rem' }}>⚠️</span>
+          <h2 style={{ color: '#991b1b', margin: '1rem 0 0.5rem', fontWeight: '850' }}>Connection Error</h2>
+          <p style={{ color: '#b91c1c', fontWeight: '600', marginBottom: '1.5rem', lineHeight: '1.6' }}>Could not connect to the NutriGo servers. Please make sure the backend API is running.</p>
+          <button onClick={() => window.location.reload()} style={{ background: '#ef4444', color: 'white', border: 'none', padding: '12px 24px', borderRadius: '10px', fontWeight: '700', cursor: 'pointer', transition: 'background 0.2s', boxShadow: '0 4px 12px rgba(239, 68, 68, 0.25)' }}>
+            Retry Connection
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="food-delivery-app">
-      {loading && <p className="loading-message">Loading data...</p>}
-      {error && <p className="error-message">Could not load data. Showing fallback UI.</p>}
-
       {/* Hero Section */}
       <section className="hero" id="home">
         <div className="hero-content">
           <h1>Gourmet Meals Delivered to Your Door</h1>
           <p>Discover culinary delights from the best restaurants in town</p>
-          <div className="search-bar-container">
-            <div className="search">
+          <div className="hero-search-wrapper">
+            <div className="hero-search-box">
+              <FaSearch className="hero-search-icon" />
               <input
                 type="text"
-                placeholder="Search by food, restaurant, area, veg, category…"
+                placeholder="Search food, restaurant, cuisine (e.g. Veg, Biryani, Pizza)..."
                 value={searchQuery}
                 onChange={handleInputChange}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+                className="hero-search-input"
               />
+              {searchQuery && (
+                <button
+                  className="hero-clear-btn"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setIsSearching(false);
+                    setSearchResults({ items: [], restaurants: [] });
+                    setSuggestions([]);
+                    setShowSuggestions(false);
+                  }}
+                  aria-label="Clear search"
+                >
+                  <FaTimes />
+                </button>
+              )}
+              <button className="hero-search-btn" onClick={() => handleSearch()}>
+                <FaSearch /> Search
+              </button>
 
+              {/* Suggestions Dropdown */}
               {showSuggestions && suggestions.length > 0 && (
                 <ul className="search-suggestions">
                   {suggestions.map((tag, index) => (
                     <li key={index} onClick={() => handleSuggestionClick(tag)}>
+                      <FaSearch style={{ marginRight: '10px', opacity: 0.4, fontSize: '0.8rem' }} />
                       {tag}
                     </li>
                   ))}
                 </ul>
               )}
-
-              <button onClick={() => handleSearch()}>Search</button>
             </div>
-          </div>
 
-          <div className="suggested-tags">
-            <span onClick={() => setSearchQuery('veg only')}>#veg only</span>
-            <span onClick={() => setSearchQuery('dessert')}>#dessert</span>
-            <span onClick={() => setSearchQuery('under 250')}>#under 200</span>
-            <span onClick={() => setSearchQuery('pizza')}>#pizza</span>
-            <span onClick={() => setSearchQuery('Anna Nagar')}>#Anna Nagar</span>
+            {/* Quick Search Tags */}
+            <div className="hero-quick-tags">
+              <button className="hero-tag" onClick={() => { setSearchQuery('veg'); handleSearch('veg'); }}>
+                #Veg
+              </button>
+              <button className="hero-tag" onClick={() => { setSearchQuery('biryani'); handleSearch('biryani'); }}>
+                #Biryani
+              </button>
+              <button className="hero-tag" onClick={() => { setSearchQuery('dessert'); handleSearch('dessert'); }}>
+                #Desserts
+              </button>
+              <button className="hero-tag" onClick={() => { setSearchQuery('pizza'); handleSearch('pizza'); }}>
+                #Pizza
+              </button>
+              <button className="hero-tag" onClick={() => { setSearchQuery('south indian'); handleSearch('south indian'); }}>
+                #South Indian
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -269,43 +341,18 @@ const Homepage = ({
 
               (
                 searchResults.items.map(item => (
-                  <div key={item._id} className="food-card">
-                    <button
-                      className={`like-btn ${favorites.includes(item._id) ? 'active' : ''}`}
-                      onClick={() => toggleFavorite(item._id)}
-                    >
-                      {favorites.includes(item._id) ? '❤️' : '🤍'}
-                    </button>
-                    <div
-                      className="food-image"
-                      style={{ backgroundImage: `url(${item.imageUrl})` }}
-                      role="img"
-                      aria-label={item.name}
-                    />
-                    <div className="food-info">
-                      <h3>{highlightText(item.name, searchQuery)}</h3>
-                      <p>{highlightText(item.category, searchQuery)}</p>
-                      <div className="price">₹{item.price.toFixed(2)}</div>
-                      <div className="actions">
-                        <button className="view-btn" onClick={() => viewItemDetails(item)}>
-                          View Details
-                        </button>
-                        <div className="cart-controls">
-                          {cart[item._id] ? (
-                            <>
-                              <button onClick={() => handleDecrement(item._id)}>−</button>
-                              <span>{cart[item._id]}</span>
-                              <button onClick={() => handleIncrement(item._id)}>＋</button>
-                            </>
-                          ) : (
-                            <button className="add-btn" onClick={() => handleIncrement(item._id)}>
-                              Add To Cart
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <FoodCard
+                    key={item._id}
+                    item={item}
+                    isFavorite={favorites.includes(item._id)}
+                    toggleFavorite={toggleFavorite}
+                    cartQuantity={cart[item._id] || 0}
+                    handleIncrement={handleIncrement}
+                    handleDecrement={handleDecrement}
+                    viewItemDetails={viewItemDetails}
+                    highlightedName={highlightText(item.name, searchQuery)}
+                    highlightedCategory={highlightText(item.category, searchQuery)}
+                  />
                 ))
               )
             }
@@ -363,51 +410,46 @@ const Homepage = ({
           onMouseLeave={() => setIsHovering(false)}
         >
           {!filteredItems || filteredItems.length === 0 ? (
-            <p className="no-data-message">No food items found...😕</p>
+            <p className="no-data-message">No food items found...</p>
           ) : (
             filteredItems.map(item => (
-              <div key={item._id} className="food-card">
-                <button
-                  className={`like-btn ${favorites.includes(item._id) ? 'active' : ''}`}
-                  onClick={() => toggleFavorite(item._id)}
-                  aria-label={favorites.includes(item._id) ? 'Remove from favorites' : 'Add to favorites'}
-                >
-                  {favorites.includes(item._id) ? '❤️' : '🤍'}
-                </button>
-                <div
-                  className="food-image"
-                  style={{ backgroundImage: `url(${item.imageUrl})` }}
-                  role="img"
-                  aria-label={item.name}
-                />
-                <div className="food-info">
-                  <h3>{item.name}</h3>
-                  <p>{item.category}</p>
-                  <div className="price">₹{item.price.toFixed(2)}</div>
-                  <div className="actions">
-                    <button className="view-btn" onClick={() => viewItemDetails(item)}>
-                      View Details
-                    </button>
-                    <div className="cart-controls">
-                      {cart[item._id] ? (
-                        <>
-                          <button onClick={() => handleDecrement(item._id)} aria-label="Decrease quantity">−</button>
-                          <span>{cart[item._id]}</span>
-                          <button onClick={() => handleIncrement(item._id)} aria-label="Increase quantity">＋</button>
-                        </>
-                      ) : (
-                        <button className="add-btn" onClick={() => handleIncrement(item._id)}>
-                          Add To Cart
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <FoodCard
+                key={item._id}
+                item={item}
+                isFavorite={favorites.includes(item._id)}
+                toggleFavorite={toggleFavorite}
+                cartQuantity={cart[item._id] || 0}
+                handleIncrement={handleIncrement}
+                handleDecrement={handleDecrement}
+                viewItemDetails={viewItemDetails}
+              />
             ))
           )}
         </div>
       </section>
+
+      {/* Recommended For You Section */}
+      {currentUser && recommendations.length > 0 && (
+        <section className="restaurant-section" id="recommendations" style={{ background: '#fef2f2', padding: '30px 20px', borderRadius: '16px', margin: '30px 0' }}>
+          <div className="section-header">
+            <div>
+              <h2 style={{ margin: 0, fontSize: '24px', display: 'flex', alignItems: 'center', gap: '8px' }}>Recommended For You</h2>
+              <p style={{ margin: '5px 0 0 0', fontSize: '13px', color: '#6b7280' }}>Tailored to your taste and ordering history</p>
+            </div>
+          </div>
+          <div className="restaurants-grid" style={{ marginTop: '20px' }}>
+            {recommendations.map((restaurant) => (
+              <RestaurantCard
+                key={restaurant._id}
+                restaurant={restaurant}
+                isFavorite={favorites.includes(restaurant._id)}
+                toggleFavorite={toggleFavorite}
+                onQuickView={() => navigate(`/view-restaurant/${restaurant._id}`)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Restaurants Grid */}
       <section className="restaurant-section" id="restaurants">
@@ -419,7 +461,7 @@ const Homepage = ({
         </div>
         <div className="restaurants-grid">
           {!restaurants || restaurants.length === 0 ? (
-            <p className="no-data-message">No restaurants available at the moment...😕</p>
+            <p className="no-data-message">No restaurants available at the moment.</p>
           ) : (
             restaurants.filter(r => r.rating >= 4.5).map((restaurant) => (
               <RestaurantCard
@@ -434,9 +476,6 @@ const Homepage = ({
         </div>
       </section>
 
-      {/* Footer Section */}
-      <Footer />
-
       {/* Item Details Modal */}
       {showModal && selectedItem && (
         <ItemDetailsModal
@@ -450,63 +489,6 @@ const Homepage = ({
         />
       )}
     </div>
-  );
-};
-
-// Footer Component
-const Footer = () => {
-  return (
-    <footer className="app-footer">
-      <div className="footer-content">
-        <div className="footer-section">
-          <div className="logo">NutriGo</div>
-          <p className="footer-tagline">Delivering happiness to your doorstep</p>
-        </div>
-
-        <div className="footer-section">
-          <h4>Quick Links</h4>
-          <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/about">About Us</a></li>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href="/favorites">Your Favorites</a></li>
-          </ul>
-        </div>
-
-        <div className="footer-section">
-          <h4>Contact Us</h4>
-          <ul>
-            <li><span>📞</span> +1 (123) 456-7890</li>
-            <li><span>✉️</span> hello@nutrigo.com</li>
-            <li><span>🏢</span> 123 Food Street, Foodville</li>
-          </ul>
-        </div>
-
-        <div className="footer-section">
-          <h4>Newsletter</h4>
-          <form className="newsletter-form">
-            <input type="email" placeholder="Your email address" />
-            <button type="submit">Subscribe</button>
-          </form>
-          <p>Get updates on special offers</p>
-        </div>
-      </div>
-      <div className="social-links">
-        <a href="#" className="social-link" aria-label="Facebook"><FaFacebook /></a>
-        <a href="#" className="social-link" aria-label="Twitter"><FaTwitter /></a>
-        <a href="#" className="social-link" aria-label="Instagram"><FaInstagram /></a>
-        <a href="#" className="social-link" aria-label="LinkedIn"><FaLinkedin /></a>
-      </div>
-      <div className="footer-bottom">
-        <p className="copyright">
-          &copy; {new Date().getFullYear()} NutriGo. All rights reserved.
-        </p>
-        <div className="legal-links">
-          <Link to="/privacy">Privacy Policy</Link>
-          <Link to="/terms">Terms of Service</Link>
-        </div>
-      </div>
-    </footer>
   );
 };
 

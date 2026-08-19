@@ -1,14 +1,26 @@
 const mongoose = require('mongoose');
 
 const RestaurantSchema = new mongoose.Schema({
-  name: { type: String, required: true, unique: true },
+  name: { type: String, required: true, unique: true, index: true },
   description: { type: String, default: '' },
-  cuisine: [{ type: String, required: true }], // Multi-cuisine
+  cuisine: [{ type: String, required: true, index: true }], // Multi-cuisine
   rating: { type: Number, min: 0, max: 5, default: 3.5 },
   address: { type: String, required: true },
   location: {
     lat: { type: Number, required: true },
     lng: { type: Number, required: true }
+  },
+  locationGeo: {
+    type: {
+      type: String,
+      enum: ['Point'],
+      required: true,
+      default: 'Point'
+    },
+    coordinates: {
+      type: [Number], // [longitude, latitude]
+      required: true
+    }
   },
   images: [{ type: String }], // Multiple image URLs
   openHours: { type: String }, // Example: "9:00 AM - 10:00 PM"
@@ -18,5 +30,7 @@ const RestaurantSchema = new mongoose.Schema({
   owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   createdAt: { type: Date, default: Date.now }
 });
+
+RestaurantSchema.index({ locationGeo: '2dsphere' });
 
 module.exports = mongoose.model('Restaurant', RestaurantSchema);

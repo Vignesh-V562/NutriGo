@@ -1,12 +1,17 @@
 import React, { useState } from 'react';
-import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaClock, FaFacebook, FaTwitter, FaInstagram, FaLinkedin } from 'react-icons/fa';
+import { 
+  FaMapMarkerAlt, FaPhoneAlt, FaEnvelope, FaClock, 
+  FaFacebookF, FaTwitter, FaInstagram, FaLinkedinIn, FaYoutube,
+  FaChevronDown, FaChevronUp, FaPaperPlane, FaCheckCircle, FaComments,
+  FaHandshake, FaChevronRight 
+} from 'react-icons/fa';
 import './ContactPage.css';
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    subject: '',
+    subject: 'General Inquiry',
     message: ''
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -25,7 +30,7 @@ const ContactPage = () => {
     setFormData({
       name: '',
       email: '',
-      subject: '',
+      subject: 'General Inquiry',
       message: ''
     });
 
@@ -40,165 +45,258 @@ const ContactPage = () => {
 
   const faqs = [
     {
-      question: "How do I track my order?",
-      answer: "Real-time tracking is available in the app with delivery updates. You'll receive notifications at every stage of your order's journey."
+      question: "How do I track my order live?",
+      answer: "You can track your order in real time on the 'Your Orders' page. Click 'Track Order' on any active order to see instant Socket.io state updates from kitchen prep to delivery!"
     },
     {
-      question: "What payment methods do you accept?",
-      answer: "We accept all major credit cards (Visa, MasterCard, American Express), PayPal, Apple Pay, and Google Pay for your convenience."
+      question: "What payment options are supported on NutriGo?",
+      answer: "We support instant UPI (Google Pay, PhonePe, Paytm), All major Credit & Debit cards, Netbanking, and Cash on Delivery."
     },
     {
-      question: "Can I change my order after placing it?",
-      answer: "Changes can be made within 15 minutes of order confirmation through your account dashboard or by contacting our support team."
+      question: "Can I customize or modify my order after placing it?",
+      answer: "Order modifications can be requested within 5 minutes of placing the order by reaching out to our 24/7 live support team."
     },
     {
-      question: "What are your delivery hours?",
-      answer: "We deliver daily from 8:00 AM to 10:00 PM. Express delivery options are available during these hours with a small additional fee."
+      question: "What are NutriGo's delivery operating hours?",
+      answer: "We deliver 24/7 across major metro cities! Late night healthy cravings are fully covered with express 30-45 minute delivery."
     },
     {
-      question: "Do you offer international shipping?",
-      answer: "Currently, we ship to all 50 states in the US and are expanding to Canada and Mexico in the next quarter."
+      question: "How do partner restaurants register on NutriGo?",
+      answer: "Food outlets and cloud kitchens can apply directly via our Partner Portal or by emailing partners@nutrigo.com with kitchen details."
     },
     {
-      question: "How can I contact customer support?",
-      answer: "Our 24/7 customer support can be reached via phone at (800) 123-4567, through live chat on our website, or via email at support@nutrigo.com."
+      question: "How can I speak to a live customer care executive?",
+      answer: "Our 24/7 customer support hotline is reachable at +91 (800) 123-4567, or via email at support@nutrigo.com with guaranteed response under 15 minutes."
     }
   ];
 
   return (
     <div className="contact-page">
-      <div className="contact-container">
-        <section className="contact-hero">
-          <h1>Get in Touch</h1>
-          <p>We're here to help and answer any questions you might have</p>
-        </section>
+      
+      {/* 1. Hero Section */}
+      <section className="contact-hero-section">
+        <div className="hero-content-wrapper">
+          <span className="hero-badge">
+            <FaComments className="badge-icon" /> 24/7 Customer Assistance & Support
+          </span>
+          <h1 className="hero-title">Get in Touch with NutriGo</h1>
+          <p className="hero-description">
+            Have questions about your order, dietary meal plans, or restaurant partnerships? Our support team is ready to help you anytime.
+          </p>
+        </div>
+      </section>
 
-        <div className="contact-content">
-          <section className="contact-form-section">
-            <h2>Send Us a Message</h2>
-            <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="name">Full Name</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  placeholder="Enter your full name"
-                />
+      {/* 2. Top Quick Contact Info Cards */}
+      <section className="contact-info-cards-container">
+        <div className="info-cards-grid">
+          
+          <div className="contact-info-card">
+            <div className="card-icon-box icon-red"><FaMapMarkerAlt /></div>
+            <div className="card-content">
+              <h3>Headquarters</h3>
+              <p>123 Nutrition Street, Food Valley<br />Chennai, TN 603103, India</p>
+            </div>
+          </div>
+
+          <div className="contact-info-card">
+            <div className="card-icon-box icon-green"><FaPhoneAlt /></div>
+            <div className="card-content">
+              <h3>Customer Phone</h3>
+              <p>+91 (800) 123-4567 (Toll Free)<br />+91 (800) 765-4321 (Business)</p>
+            </div>
+          </div>
+
+          <div className="contact-info-card">
+            <div className="card-icon-box icon-blue"><FaEnvelope /></div>
+            <div className="card-content">
+              <h3>Email Support</h3>
+              <p>support@nutrigo.com<br />partners@nutrigo.com</p>
+            </div>
+          </div>
+
+          <div className="contact-info-card">
+            <div className="card-icon-box icon-purple"><FaClock /></div>
+            <div className="card-content">
+              <h3>Service Hours</h3>
+              <p>24/7 Order & Live Support<br />Mon - Sun: Round the Clock</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* 3. Form & Social Sidebar Section */}
+      <section className="contact-main-grid-section">
+        <div className="contact-grid-container">
+          
+          {/* Left Column: Form */}
+          <div className="contact-form-card">
+            <div className="form-card-header">
+              <h2>Send Us a Message</h2>
+              <p>Fill out the form below and we'll get back to you in under 15 minutes.</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="contact-actual-form">
+              
+              <div className="form-row-2">
+                <div className="form-group-modern">
+                  <label htmlFor="name">Full Name *</label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    placeholder="John Doe"
+                  />
+                </div>
+
+                <div className="form-group-modern">
+                  <label htmlFor="email">Email Address *</label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    placeholder="john@example.com"
+                  />
+                </div>
               </div>
 
-              <div className="form-group">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  placeholder="Enter your email address"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="subject">Subject</label>
-                <input
-                  type="text"
+              <div className="form-group-modern">
+                <label htmlFor="subject">Subject / Inquiry Type *</label>
+                <select
                   id="subject"
                   name="subject"
                   value={formData.subject}
                   onChange={handleChange}
-                  required
-                  placeholder="What's this about?"
-                />
+                  className="subject-select"
+                >
+                  <option value="General Inquiry">General Inquiry</option>
+                  <option value="Order Status & Help">Order Status & Help</option>
+                  <option value="Dietary & Menu Customization">Dietary & Menu Customization</option>
+                  <option value="Restaurant Partnership">Restaurant Partnership</option>
+                  <option value="Feedback & Suggestions">Feedback & Suggestions</option>
+                </select>
               </div>
 
-              <div className="form-group">
-                <label htmlFor="message">Message</label>
+              <div className="form-group-modern">
+                <label htmlFor="message">Your Message *</label>
                 <textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
-                  rows="5"
+                  rows="3"
                   required
-                  placeholder="Type your message here..."
+                  placeholder="How can we help you today?"
                 ></textarea>
               </div>
 
-              <button type="submit" className="submit-btn">Send Message</button>
+              <button type="submit" className="submit-contact-btn">
+                <FaPaperPlane /> Send Message
+              </button>
 
               {isSubmitted && (
-                <div className="success-message">
-                  <p>Thank you for your message! We'll get back to you within 24 hours.</p>
+                <div className="contact-success-alert">
+                  <FaCheckCircle className="alert-icon" />
+                  <div>
+                    <h4>Message Sent Successfully!</h4>
+                    <p>Thank you for contacting NutriGo. Our team will respond shortly.</p>
+                  </div>
                 </div>
               )}
+
             </form>
-          </section>
-
-          <section className="contact-info-section">
-            <h2>Contact Information</h2>
-
-            <div className="info-card">
-              <div className="icon"><FaMapMarkerAlt /></div>
-              <div>
-                <h3>Headquarters</h3>
-                <p>123 Nutrition Street<br />Food Valley, CA 90210<br />United States</p>
-              </div>
-            </div>
-
-            <div className="info-card">
-              <div className="icon"><FaPhone /></div>
-              <div>
-                <h3>Phone</h3>
-                <p>Customer Support: (800) 123-4567<br />Business Inquiries: (800) 765-4321<br />Fax: (800) 987-6543</p>
-              </div>
-            </div>
-
-            <div className="info-card">
-              <div className="icon"><FaEnvelope /></div>
-              <div>
-                <h3>Email</h3>
-                <p>support@nutrigo.com<br />partners@nutrigo.com<br />careers@nutrigo.com</p>
-              </div>
-            </div>
-
-            <div className="info-card">
-              <div className="icon"><FaClock /></div>
-              <div>
-                <h3>Support Hours</h3>
-                <p>24/7 Customer Support<br />Business Hours: Mon-Fri 9AM-5PM PST<br />Weekends: 10AM-4PM PST</p>
-              </div>
-            </div>
-
-            <div className="social-links">
-              <a href="#" className="social-link" aria-label="Facebook"><FaFacebook /></a>
-              <a href="#" className="social-link" aria-label="Twitter"><FaTwitter /></a>
-              <a href="#" className="social-link" aria-label="Instagram"><FaInstagram /></a>
-              <a href="#" className="social-link" aria-label="LinkedIn"><FaLinkedin /></a>
-            </div>
-          </section>
-        </div>
-
-        <section className="faq-section">
-          <h2>Frequently Asked Questions</h2>
-          <div className="faq-grid">
-            {faqs.map((faq, index) => (
-              <div
-                key={index}
-                className={`faq-card ${activeFaq === index ? 'active' : ''}`}
-                onClick={() => toggleFaq(index)}
-              >
-                <h3>{faq.question}</h3>
-                {activeFaq === index && <p>{faq.answer}</p>}
-              </div>
-            ))}
           </div>
-        </section>
-      </div>
+
+          {/* Right Column: Connect, Live Support & Partner Card */}
+          <div className="contact-sidebar">
+            
+            {/* Card 1: Social Links */}
+            <div className="sidebar-connect-card">
+              <h3>Connect With Us</h3>
+              <p>Follow NutriGo on social media for daily healthy recipes, promo codes, and nutrition tips!</p>
+              
+              <div className="social-links-row">
+                <a href="#" aria-label="LinkedIn" title="Connect on LinkedIn" data-tooltip="LinkedIn" className="social-pill-btn linkedin"><FaLinkedinIn /></a>
+                <a href="#" aria-label="Facebook" title="Follow us on Facebook" data-tooltip="Facebook" className="social-pill-btn facebook"><FaFacebookF /></a>
+                <a href="#" aria-label="Twitter" title="Follow us on Twitter" data-tooltip="Twitter" className="social-pill-btn twitter"><FaTwitter /></a>
+                <a href="#" aria-label="YouTube" title="Subscribe on YouTube" data-tooltip="YouTube" className="social-pill-btn youtube"><FaYoutube /></a>
+              </div>
+            </div>
+
+            {/* Card 2: Live Chat */}
+            <div className="sidebar-help-box">
+              <div className="card-top-bar">
+                <div className="help-box-icon"><FaComments /></div>
+                <span className="live-beacon-tag">● Live 24/7</span>
+              </div>
+              <h4>Need Instant Live Support?</h4>
+              <p>Our customer assistance team is available round the clock in the app to resolve any order queries.</p>
+              <button className="sidebar-chat-action-btn" onClick={() => alert("Live Chat is active! You can also email support@nutrigo.com for instant response.")}>
+                <FaComments /> Start Live Chat
+              </button>
+            </div>
+
+            {/* Card 3: Partner Inquiries */}
+            <div className="sidebar-partner-card">
+              <div className="partner-card-header">
+                <div className="partner-icon-box"><FaHandshake /></div>
+                <div className="partner-title-group">
+                  <h4>Partner With NutriGo</h4>
+                  <span className="partner-subtitle-tag">Grow your kitchen business</span>
+                </div>
+              </div>
+              <p>Own a restaurant or cloud kitchen? Join 500+ top culinary partners reaching 50,000+ foodies across India.</p>
+              <a href="mailto:partners@nutrigo.com" className="partner-action-btn">
+                Become a Partner <FaChevronRight style={{ fontSize: '0.75rem' }} />
+              </a>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      {/* 4. FAQ Accordion Section */}
+      <section className="contact-faq-section">
+        <div className="faq-container">
+          <div className="section-header-center">
+            <span className="section-subtitle">GOT QUESTIONS?</span>
+            <h2 className="section-main-title">Frequently Asked Questions</h2>
+          </div>
+
+          <div className="faq-accordion-list">
+            {faqs.map((faq, index) => {
+              const isOpen = activeFaq === index;
+              return (
+                <div
+                  key={index}
+                  className={`faq-accordion-item ${isOpen ? 'open' : ''}`}
+                  onClick={() => toggleFaq(index)}
+                >
+                  <div className="faq-question-header">
+                    <h3>{faq.question}</h3>
+                    <div className="faq-toggle-icon">
+                      {isOpen ? <FaChevronUp /> : <FaChevronDown />}
+                    </div>
+                  </div>
+                  {isOpen && (
+                    <div className="faq-answer-body">
+                      <p>{faq.answer}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
     </div>
   );
 };

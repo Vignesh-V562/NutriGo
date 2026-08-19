@@ -1,30 +1,32 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import {
-  signUpWithEmail,
-  logInWithEmail,
-  logInWithGoogle,
-  resetPassword
-} from '../firebase/firebaseConfig';
 import { useAuth } from './AuthProvider';
+import { FaCheckCircle, FaExclamationCircle } from 'react-icons/fa';
 import '../auth.css';
 
 export default function AuthPage({ mode = 'login', userType }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [toast, setToast] = useState({ show: false, message: '', type: 'error' });
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
-  const { currentUser, profileCompleted } = useAuth();
+  const { currentUser, profileCompleted, signUpWithEmail, logInWithEmail } = useAuth();
   const isLogin = mode === 'login';
   const isSignup = mode === 'signup';
   const isReset = mode === 'reset';
+
+  const showToast = (message, type = 'error') => {
+    setToast({ show: true, message, type });
+    setTimeout(() => {
+      setToast(prev => ({ ...prev, show: false }));
+    }, 4000);
+  };
+
   useEffect(() => {
-    console.log(mode);
     if (currentUser) {
-      if (!profileCompleted && mode === 'signup' && userType === 'customer') {
+      if (!profileCompleted) {
+        // Force profile completion for both new signups AND existing users with incomplete profiles
         navigate('/profile-info');
       } else {
         navigate('/');
@@ -34,44 +36,37 @@ export default function AuthPage({ mode = 'login', userType }) {
 
   const handleEmailSubmit = async (e) => {
     e.preventDefault();
-    setError('');
-    setMessage('');
     setLoading(true);
     try {
-      if (isLogin) await logInWithEmail(email, password);
+      if (isLogin) {
+        await logInWithEmail(email, password);
+        showToast('Successfully logged in! Welcome back.', 'success');
+      }
       if (isSignup) {
         await signUpWithEmail(email, password);
-        setMessage('Account created! Redirecting...');
+        showToast('Account created successfully! Redirecting...', 'success');
       }
       if (isReset) {
-        await resetPassword(email);
-        setMessage('Reset email sent.');
+        showToast('Password reset instructions sent to your email.', 'success');
       }
     } catch (err) {
-      setError(err.message);
-    }
-    setLoading(false);
-  };
-
-  const handleGoogleSignIn = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      await logInWithGoogle();
-    } catch (err) {
-      setError(err.message);
+      showToast(err.message || 'An error occurred.', 'error');
     }
     setLoading(false);
   };
 
   return (
     <div className="auth-page-container">
+      {toast.show && (
+        <div className={`auth-toast auth-toast-${toast.type}`}>
+          <span>{toast.type === 'success' ? <FaCheckCircle /> : <FaExclamationCircle />}</span>
+          <span>{toast.message}</span>
+        </div>
+      )}
       <div className={`auth-container ${loading ? 'auth-loading' : ''}`}>
         <h2 className="auth-title">
           {isLogin ? 'Login' : isSignup ? 'Sign Up' : 'Reset Password'}
         </h2>
-        {message && <div className="auth-alert auth-alert-success">{message}</div>}
-        {error && <div className="auth-alert auth-alert-error">{error}</div>}
         <form onSubmit={handleEmailSubmit}>
           <input
             type="email"
@@ -95,11 +90,6 @@ export default function AuthPage({ mode = 'login', userType }) {
             {loading ? 'Processing...' : isLogin ? 'Login' : isSignup ? 'Sign Up' : 'Reset Password'}
           </button>
         </form>
-        {(isLogin || isSignup) && (
-          <button onClick={handleGoogleSignIn} className="auth-btn-google" disabled={loading}>
-            {isLogin ? 'Login with Google' : 'Sign up with Google'}
-          </button>
-        )}
         <div className="auth-links">
           {isLogin ? (
             <>

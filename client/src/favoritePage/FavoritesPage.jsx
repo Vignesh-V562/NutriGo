@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import './FavoritesPage.css';
 import ItemDetailsModal from '../Home_page/ItemDetailsModal';
+import RestaurantCard from '../Home_page/RestaurantCard';
+import FoodCard from '../Home_page/FoodCard';
+import { FaArrowLeft } from 'react-icons/fa';
 
 const FavoritesPage = ({
   favorites,
@@ -13,16 +16,15 @@ const FavoritesPage = ({
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
+  const navigate = useNavigate();
 
   const favoriteRestaurants = restaurants.filter(r => favorites.includes(r._id));
   const favoriteFoodItems = popularItems.filter(i => favorites.includes(i._id));
-
 
   const viewItemDetails = (item) => {
     setSelectedItem(item);
     setShowModal(true);
   };
-
 
   const handleIncrement = (itemId) => {
     setCart(prev => ({
@@ -30,7 +32,6 @@ const FavoritesPage = ({
       [itemId]: (prev[itemId] || 0) + 1
     }));
   };
-
 
   const handleDecrement = (itemId) => {
     if (cart[itemId] > 1) {
@@ -47,7 +48,13 @@ const FavoritesPage = ({
 
   return (
     <div className="favorites-page">
-      <h1>Your Favorites</h1>
+      {/* Top Header Bar */}
+      <div className="favorites-header-bar">
+        <Link to="/" className="back-to-home-top">
+          <FaArrowLeft /> Back to Home
+        </Link>
+        <h1 className="favorites-title">Your Favorites</h1>
+      </div>
 
       {/* Favorite Restaurants */}
       <section className="favorite-section">
@@ -55,29 +62,13 @@ const FavoritesPage = ({
         {favoriteRestaurants.length > 0 ? (
           <div className="favorites-grid">
             {favoriteRestaurants.map(restaurant => (
-              <div key={restaurant._id} className="favorite-card">
-                <div
-                  className="card-image"
-                  style={{
-                    backgroundImage: `url(${restaurant.images?.[0] || 'https://via.placeholder.com/300x200'})`
-                  }}
-                />
-                <div className="card-body">
-                  <h3>{restaurant.name}</h3>
-                  <p>{restaurant.cuisine?.join(', ')}</p>
-                  <div className="card-actions">
-                    <Link to={`/view-restaurant/${restaurant._id}`} className="view-btn">
-                      View
-                    </Link>
-                    <button
-                      onClick={() => toggleFavorite(restaurant._id)}
-                      className="remove-btn"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <RestaurantCard
+                key={restaurant._id}
+                restaurant={restaurant}
+                isFavorite={true}
+                toggleFavorite={toggleFavorite}
+                onQuickView={() => navigate(`/view-restaurant/${restaurant._id}`)}
+              />
             ))}
           </div>
         ) : (
@@ -91,31 +82,16 @@ const FavoritesPage = ({
         {favoriteFoodItems.length > 0 ? (
           <div className="favorites-grid">
             {favoriteFoodItems.map(item => (
-              <div key={item._id} className="favorite-card">
-                <div
-                  className="card-image"
-                  style={{ backgroundImage: `url(${item.imageUrl})` }}
-                />
-                <div className="card-body">
-                  <h3>{item.name}</h3>
-                  <p>{item.category}</p>
-                  <div className="price">₹{item.price.toFixed(2)}</div>
-                  <div className="card-actions">
-                    <button
-                      className="view-btn"
-                      onClick={() => viewItemDetails(item)}
-                    >
-                      View Details
-                    </button>
-                    <button
-                      onClick={() => toggleFavorite(item._id)}
-                      className="remove-btn"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <FoodCard
+                key={item._id}
+                item={item}
+                isFavorite={true}
+                toggleFavorite={toggleFavorite}
+                cartQuantity={cart[item._id] || 0}
+                handleIncrement={handleIncrement}
+                handleDecrement={handleDecrement}
+                viewItemDetails={viewItemDetails}
+              />
             ))}
           </div>
         ) : (
@@ -135,8 +111,6 @@ const FavoritesPage = ({
           onClose={() => setShowModal(false)}
         />
       )}
-
-      <Link to="/" className="back-to-home">Back to Home</Link>
     </div>
   );
 };

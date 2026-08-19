@@ -33,6 +33,23 @@ const OrderSchema = new mongoose.Schema({
     enum: ['Processing', 'Preparing', 'On the way', 'Delivered'],
     default: 'Processing'
   },
+  paymentStatus: {
+    type: String,
+    enum: ['Pending', 'Paid', 'Failed'],
+    default: 'Pending'
+  },
+  razorpayOrderId: {
+    type: String,
+    index: true
+  },
+  razorpayPaymentId: {
+    type: String
+  },
+  idempotencyKey: {
+    type: String,
+    unique: true,
+    sparse: true
+  },
   createdAt: { type: Date, default: Date.now }
 });
 
